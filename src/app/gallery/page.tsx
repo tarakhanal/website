@@ -298,7 +298,76 @@ function Lightbox({ index, onClose, onPrev, onNext }: { index: number; onClose: 
 }
 
 // ─── Chapter Label ────────────────────────────────────────────────────────────
-function ChapterLabel({ stackIndex, mobile }: { stackIndex: number; mobile?: boolean }) {
+// Progress dots: only a window of dots is shown; the row slides so the current
+// photo stays centred, and the outermost dots shrink to hint there are more.
+const DOT_SLOT = 13; // px per dot (dot + gap) — also the tap target width
+
+function ProgressDots({ stackIndex, mobile, onJump }: { stackIndex: number; mobile?: boolean; onJump: (i: number) => void }) {
+  const visible = Math.min(N, mobile ? 19 : 15);
+  const half = Math.floor(visible / 2);
+  const start = Math.min(Math.max(stackIndex - half, 0), Math.max(0, N - visible));
+  const end = start + visible - 1;
+
+  const edgeScale = (i: number) => {
+    if (start > 0 && i === start) return 0.45;
+    if (start > 0 && i === start + 1) return 0.7;
+    if (end < N - 1 && i === end) return 0.45;
+    if (end < N - 1 && i === end - 1) return 0.7;
+    return 1;
+  };
+
+  return (
+    <div className={`flex ${mobile ? 'items-center justify-center gap-3' : 'flex-col items-start gap-1'}`}>
+      <div
+        data-gallery-dots
+        className="flex-shrink-0 overflow-hidden"
+        style={{ width: visible * DOT_SLOT }}
+        role="group"
+        aria-label="Jump to a photo"
+      >
+        <div
+          className="flex"
+          style={{ transform: `translateX(${-start * DOT_SLOT}px)`, transition: 'transform 300ms ease' }}
+        >
+          {allPhotos.map((photo, i) => {
+            const done = i <= stackIndex;
+            const isCurrent = i === stackIndex;
+            const size = isCurrent ? 8 : done ? 6 : 5;
+            return (
+              <button
+                key={i}
+                type="button"
+                onClick={() => onJump(i)}
+                aria-label={`Go to photo ${i + 1} of ${N}: ${photo.caption}`}
+                aria-current={isCurrent ? 'true' : undefined}
+                tabIndex={i >= start && i <= end ? 0 : -1}
+                className="flex h-6 flex-shrink-0 cursor-pointer items-center justify-center"
+                style={{ width: DOT_SLOT, touchAction: 'manipulation' }}
+              >
+                <span
+                  className="block rounded-full"
+                  style={{
+                    width: size,
+                    height: size,
+                    backgroundColor: done ? '#8B7355' : '#D4C4B0',
+                    boxShadow: isCurrent ? '0 0 0 3px rgba(139,115,85,0.18)' : 'none',
+                    transform: `scale(${edgeScale(i)})`,
+                    transition: 'transform 300ms ease, width 200ms ease, height 200ms ease, background-color 200ms ease',
+                  }}
+                />
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <span className="text-[11px] tabular-nums text-[#8B7355]/60" aria-live="polite">
+        {stackIndex + 1} / {N}
+      </span>
+    </div>
+  );
+}
+
+function ChapterLabel({ stackIndex, mobile, onJump }: { stackIndex: number; mobile?: boolean; onJump: (i: number) => void }) {
   const activeChapter = allPhotos[stackIndex].chapter;
   return (
     <div className={`flex flex-col gap-3 ${mobile ? 'items-center text-center' : 'items-start text-left'}`}>
@@ -310,12 +379,7 @@ function ChapterLabel({ stackIndex, mobile }: { stackIndex: number; mobile?: boo
           </p>
         </motion.div>
       </AnimatePresence>
-      <div className="flex gap-1.5">
-        {allPhotos.map((_, i) => (
-          <div key={i} className="rounded-full transition-all duration-300"
-            style={{ width: i <= stackIndex ? 7 : 5, height: i <= stackIndex ? 7 : 5, backgroundColor: i <= stackIndex ? '#8B7355' : '#D4C4B0' }} />
-        ))}
-      </div>
+      <ProgressDots stackIndex={stackIndex} mobile={mobile} onJump={onJump} />
       <p className="text-xs text-[#8B7355]/50">
         {stackIndex < N - 1
           ? (mobile ? 'swipe up to reveal more' : 'scroll to reveal more')
@@ -338,8 +402,47 @@ function GalleryScroller() {
   const TOUCH_THRESHOLD = 65;
   const COOLDOWN_MS = 800; // min ms between photo changes
 
-  const advance = useCallback(() => setStackIndex((i) => Math.min(i + 1, N - 1)), []);
-  const retreat = useCallback(() => setStackIndex((i) => Math.max(i - 1, 0)), []);
+  const stackIndexRef = useRef(0);
+  const jumpTimer = useRef<number | null>(null);
+  const JUMP_TICK_MS = 55;
+  const JUMP_MAX_TICKS = 10; // a jump of any distance takes ~0.5s
+
+  useEffect(() => {
+    stackIndexRef.current = stackIndex;
+  }, [stackIndex]);
+
+  const cancelJump = useCallback(() => {
+    if (jumpTimer.current !== null) {
+      window.clearInterval(jumpTimer.current);
+      jumpTimer.current = null;
+    }
+  }, []);
+
+  useEffect(() => cancelJump, [cancelJump]);
+
+  // Fast-forward / rewind through the stack to the tapped dot.
+  const jumpTo = useCallback((target: number) => {
+    cancelJump();
+    const from = stackIndexRef.current;
+    if (target === from) return;
+    const step = Math.max(1, Math.ceil(Math.abs(target - from) / JUMP_MAX_TICKS));
+    lastAdvance.current = Date.now();
+
+    const tick = () => {
+      const cur = stackIndexRef.current;
+      const next = cur < target ? Math.min(cur + step, target) : Math.max(cur - step, target);
+      stackIndexRef.current = next;
+      setStackIndex(next);
+      if (next === target) cancelJump();
+    };
+    tick();
+    if (stackIndexRef.current !== target) {
+      jumpTimer.current = window.setInterval(tick, JUMP_TICK_MS);
+    }
+  }, [cancelJump]);
+
+  const advance = useCallback(() => { cancelJump(); setStackIndex((i) => Math.min(i + 1, N - 1)); }, [cancelJump]);
+  const retreat = useCallback(() => { cancelJump(); setStackIndex((i) => Math.max(i - 1, 0)); }, [cancelJump]);
 
   // Lock body scroll for the entire gallery page — iOS Safari requires this at
   // the document level (not just the element) to reliably block native scroll.
@@ -381,8 +484,8 @@ function GalleryScroller() {
       // Don't preventDefault here — it kills click events on the nav bar.
       // The body position:fixed lock already prevents iOS native scroll.
       // Only skip tracking if the touch is on the nav itself.
-      const target = e.target as Element;
-      if (target.closest('nav')) {
+      const target = e.target instanceof Element ? e.target : null;
+      if (target?.closest('nav') || target?.closest('[data-gallery-dots]')) {
         touchActive.current = false;
       }
     };
@@ -438,13 +541,13 @@ function GalleryScroller() {
       >
         {/* Mobile: chapter label above stack — sticky so it stays visible */}
         <div className="sm:hidden w-full max-w-lg mb-6 sticky top-20 z-20 bg-[#F7F3EE] py-2">
-          <ChapterLabel stackIndex={stackIndex} mobile />
+          <ChapterLabel stackIndex={stackIndex} mobile onJump={jumpTo} />
         </div>
 
         {/* Desktop: side-by-side */}
         <div className="hidden sm:flex w-full max-w-4xl flex-row gap-16 items-center justify-center">
           <div className="w-52 flex-shrink-0">
-            <ChapterLabel stackIndex={stackIndex} />
+            <ChapterLabel stackIndex={stackIndex} onJump={jumpTo} />
           </div>
           <div className="flex-1" style={{ minWidth: 0 }}>
             <PolaroidStack stackIndex={stackIndex} onOpen={openLightbox} sizes="(max-width: 640px) 88vw, 400px" />
