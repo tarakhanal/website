@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, useEffect, useCallback } from 'react';
+import { useRef, useState, useEffect, useCallback, useSyncExternalStore } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Navigation from '@/components/Navigation';
 import Image, { StaticImageData } from 'next/image';
@@ -200,6 +200,24 @@ const scatter = [
 // always peeks out below the current one, even on short screens.
 const MOBILE_CARD_W = 'min(400px, 76vw, 46svh)';
 
+// How many already-seen photos stay mounted under the current one (for the pile look).
+const STACK_BELOW = 3;
+
+// Render just one stack (phone OR desktop) instead of both with CSS hiding.
+const DESKTOP_QUERY = '(min-width: 640px)';
+const subscribeDesktop = (cb: () => void) => {
+  const mq = window.matchMedia(DESKTOP_QUERY);
+  mq.addEventListener('change', cb);
+  return () => mq.removeEventListener('change', cb);
+};
+function useIsDesktop(): boolean {
+  return useSyncExternalStore(
+    subscribeDesktop,
+    () => window.matchMedia(DESKTOP_QUERY).matches,
+    () => false
+  );
+}
+
 function PolaroidStack({ stackIndex, onOpen, sizes, compact }: { stackIndex: number; onOpen: (i: number) => void; sizes: string; compact?: boolean }) {
   const cardWidth = compact ? MOBILE_CARD_W : 'min(400px, 88vw)';
   const peekY = compact ? '103%' : '110%';
@@ -209,6 +227,10 @@ function PolaroidStack({ stackIndex, onOpen, sizes, compact }: { stackIndex: num
       style={{ height: compact ? `calc(${MOBILE_CARD_W} * 0.75 + 76px)` : 'min(460px, 88vw)' }}
     >
       {allPhotos.map((photo, i) => {
+        // Only mount the cards around the current photo. Mounting all of them
+        // decoded every photo at once (~1.9 GB) and crashed iPhone Safari,
+        // which then reloaded the page over and over.
+        if (i < stackIndex - STACK_BELOW || i > stackIndex + 1) return null;
         const { rot, x } = scatter[i % scatter.length];
         const stacked   = i <= stackIndex;
         const isPeek    = i === stackIndex + 1;
@@ -236,7 +258,7 @@ function PolaroidStack({ stackIndex, onOpen, sizes, compact }: { stackIndex: num
               style={{ padding: compact ? '10px 10px 40px 10px' : '12px 12px 52px 12px', width: cardWidth, rotate: `${rotVal}deg`, cursor: clickable ? 'pointer' : 'default' }}
             >
               <div className="relative overflow-hidden" style={{ aspectRatio: '4/3' }}>
-                <Image src={photo.src} alt={photo.caption} fill sizes={sizes} className="object-cover" />
+                <Image src={photo.src} alt={photo.caption} fill sizes={sizes} className="object-cover" loading="eager" decoding="async" />
               </div>
               <p className={`text-center text-sm text-[#6B5B4E] ${compact ? 'mt-2.5 mb-0 line-clamp-2 leading-snug' : 'mt-3'}`} style={{ fontFamily: "'Lora', serif" }}>
                 {photo.caption}
@@ -403,6 +425,7 @@ function GalleryScroller() {
   const sectionRef  = useRef<HTMLDivElement>(null);
   const [stackIndex, setStackIndex] = useState(0);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const isDesktop = useIsDesktop();
   const wheelBuffer = useRef(0);
   const touchStartY = useRef(0);
   const touchActive = useRef(false);
@@ -559,13 +582,17 @@ function GalleryScroller() {
             <ChapterLabel stackIndex={stackIndex} onJump={jumpTo} />
           </div>
           <div className="flex-1" style={{ minWidth: 0 }}>
-            <PolaroidStack stackIndex={stackIndex} onOpen={openLightbox} sizes="(max-width: 640px) 88vw, 400px" />
+            {isDesktop && (
+              <PolaroidStack stackIndex={stackIndex} onOpen={openLightbox} sizes="(max-width: 640px) 88vw, 400px" />
+            )}
           </div>
         </div>
 
         {/* Mobile: stack centered */}
         <div className="sm:hidden w-full" style={{ marginTop: stackIndex === N - 1 ? 'min(100px, 18vw)' : 0, transition: 'margin-top 0.4s ease' }}>
-          <PolaroidStack stackIndex={stackIndex} onOpen={openLightbox} sizes="76vw" compact />
+          {!isDesktop && (
+            <PolaroidStack stackIndex={stackIndex} onOpen={openLightbox} sizes="76vw" compact />
+          )}
         </div>
 
         {/* Spacer so peek card shows fully on mobile — hidden when all stacked */}
