@@ -6,18 +6,81 @@ import Navigation from '@/components/Navigation';
 import Image, { StaticImageData } from 'next/image';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 
-import img1  from '@/app/images/04446EEE-0136-418E-8902-62C240512589_1_105_c.jpeg';
-import img2  from '@/app/images/2541030F-6D6B-4371-A4BA-3C32119F9069_1_105_c.jpeg';
-import img3  from '@/app/images/2A9431D3-9F4F-437A-B5C6-E17595A55B57_1_105_c.jpeg';
-import img4  from '@/app/images/38D3FC1B-AD16-4FDF-9F54-BB48A4A29A56_1_105_c.jpeg';
-import img5  from '@/app/images/3BBD37D8-1EDA-4B45-A8DA-26F5C2B40DEA_1_105_c.jpeg';
-import img6  from '@/app/images/41C52320-34D7-49B6-95B3-B4D49271D9B7_1_105_c.jpeg';
-import img7  from '@/app/images/7CD00EBC-D6FC-44D1-B8CF-21BD319CEE49_1_105_c.jpeg';
-import img8  from '@/app/images/9B540E62-DA4C-4F60-93CE-C4784369E726_1_105_c.jpeg';
-import img9  from '@/app/images/EEC2C875-CEA2-47C8-940C-D56522D07FE8_1_105_c.jpeg';
-import img10 from '@/app/images/95FA751A-7DC3-497B-9912-C832408865D8_1_105_c.jpeg';
-import img11 from '@/app/images/AB20A646-3F68-4945-9E85-3BE4932307FC_1_105_c.jpeg';
-import img12 from '@/app/images/B48CEB98-E69A-4C1E-9798-CFE315E7D9A5_1_105_c.jpeg';
+import howItStarted  from '@/app/images/gallery/how-it-started.jpg';
+import holdingHands  from '@/app/images/holding-hands.jpg';
+import cleveland  from '@/app/images/gallery/cleveland.jpg';
+import erie1  from '@/app/images/gallery/erie1.jpeg';
+import firstBirthdayHangout  from '@/app/images/gallery/taras-first-birthday.jpg';
+import bandanasFirstBirthdayCelebration  from '@/app/images/gallery/bandanas-birthday.jpg';
+import erie2  from '@/app/images/gallery/random_pic_erie.jpg';
+import erie3  from '@/app/images/gallery/erie3.jpg';
+import erie4  from '@/app/images/gallery/erie4.jpg';
+import firstFlight from '@/app/images/gallery/first flight.jpeg';
+import parasailing from '@/app/images/gallery/parasailing.jpeg';
+import jetSkiing from '@/app/images/gallery/jetSkiing.jpg';
+import mirrorSelfie from '@/app/images/gallery/florida-selfie.jpeg';
+import alleghany from '@/app/images/gallery/alleghany.jpg';
+import redSandBeach from '@/app/images/gallery/red_sand_beach.jpg';
+import skydiving from '@/app/images/gallery/skydiving.jpg';
+import horseRiding from '@/app/images/gallery/horseback-riding.jpg';
+import kayaking from '@/app/images/gallery/kayaking.jpg';
+import washingtonDC from '@/app/images/gallery/dc.jpg';
+import macafeeKnob from '@/app/images/gallery/mcafee-knob.jpg';
+import gatlinburgh from '@/app/images/gallery/gatlinburg.jpg';
+import cooperStatePark from '@/app/images/gallery/cooperState.jpg';
+import niagaraFalls from '@/app/images/gallery/niagara falls.jpg';
+import lanternFestival from '@/app/images/gallery/lantern-festival.jpg';
+import lanternFestival2 from '@/app/images/gallery/lantern-festival2.jpg';
+import lanternFstival3 from '@/app/images/gallery/lantern-festival3.jpg';
+import randomPark from '@/app/images/gallery/randomPark.jpeg';
+import laFortuna from '@/app/images/gallery/la-fortuna2.jpg';
+import volcanoHike from '@/app/images/gallery/volcano-hike.jpg';
+import smallTown from '@/app/images/gallery/beautiful-sunset.jpg';
+import emptyBeach from '@/app/images/gallery/costa-rica-drone.jpg';
+import maunaKea from '@/app/images/gallery/hawaii-summit.jpg';
+import oceanTidePool from '@/app/images/gallery/big-island-swim.jpg';
+import blackSandBeach from '@/app/images/gallery/hawaii-blacksand-beach.jpg';
+import graduation from '@/app/images/gallery/Bandanas-graduation.jpg';
+import nepal from '@/app/images/gallery/nepal.jpg';
+import mandir from '@/app/images/gallery/nepal-mandir.jpg';
+import koriHike from '@/app/images/gallery/kori-hike.jpg';
+import koriTop from '@/app/images/gallery/kori-top.jpg';
+import atvRide from '@/app/images/gallery/atv.jpg';
+import chiyaBari from '@/app/images/gallery/chiya-bari.jpeg'
+import ghandruk from '@/app/images/gallery/Ghandruk.jpg';
+import guatemala from '@/app/images/gallery/guatemala.jpg';
+import guatemalaVolcanoHike from '@/app/images/gallery/guatemala-volcano.jpg';
+import guatemalaHobit from '@/app/images/gallery/guatemala-hobbit.jpg';
+import volcanoErupting from '@/app/images/gallery/volcano-erupting.jpg';
+import reflectionLake from '@/app/images/gallery/swiss_zermatt.jpeg';
+import zermatt from '@/app/images/gallery/swiss_zermatt2.jpg';
+import oeschinensee from '@/app/images/gallery/swiss_oeschinensee.jpg';
+import lauterbrunnen from '@/app/images/gallery/swiss_lauterbrunnen.jpg';
+import murren2 from '@/app/images/gallery/swiss_murren2.jpg';
+import rosenlaui from '@/app/images/gallery/swiss_rosenlaui.jpg';
+import chasingWaterfall from '@/app/images/gallery/swiss_waterfall.jpg';
+import stoos from '@/app/images/gallery/swiss_stoos.jpg';
+import dolomites from '@/app/images/gallery/italy_dolomites.jpg';
+import venice from '@/app/images/gallery/ity_venice.jpg';
+import lakeComo from '@/app/images/gallery/ity_lake_como.jpg';
+import florance from '@/app/images/gallery/ity_florance.jpg';
+import tuscany from '@/app/images/gallery/ity_tuscany.jpg';
+import capri from '@/app/images/gallery/ity_capri.jpg';
+import amalfi from '@/app/images/gallery/ity_amalfi.jpg';
+import rome from '@/app/images/gallery/ity_rome.jpg';
+import romeOutside from '@/app/images/gallery/ity_rome_outside.jpg';
+import img3 from '@/app/images/gallery/3.jpeg';
+import tulum from '@/app/images/gallery/mexico_tulum.jpg';
+import mexicoBirthday from '@/app/images/gallery/mexico_birthday.jpg';
+import sevenWonders from '@/app/images/gallery/mexico_7wonders.jpg';
+import jamaica_night_beach from '@/app/images/gallery/jamacia_beach_night.jpg';
+import jamaica_east from '@/app/images/gallery/jamacia_cove.jpg';
+import jamaicaFrench from '@/app/images/gallery/jamaica_french.jpg';
+import jamaica_rafting from '@/app/images/gallery/jamacia_rafting.jpg';
+import wvWaterfall from '@/app/images/gallery/wv_waterfall.jpg';
+import sunflowerField from '@/app/images/gallery/sunflower_field.jpg';
+import wvSenecaRocks from '@/app/images/gallery/wv_seneca_rocks.jpg';
+import wvWaterfall2 from '@/app/images/gallery/wv_waterfall2.jpg';
 
 interface PhotoEntry {
   src: StaticImageData;
@@ -26,30 +89,93 @@ interface PhotoEntry {
 }
 
 const chapterLabels = [
-  { label: 'Year one',   subtitle: '2019' },
-  { label: 'Year two',   subtitle: '2020' },
-  { label: 'Year three', subtitle: '2021' },
-  { label: 'Year four', subtitle: '2022' },
-  { label: 'Year five', subtitle: '2023' },
-  { label: 'Year six', subtitle: '2024' },
-  { label: 'Year seven', subtitle: '2025' },
-  { label: 'Year eight', subtitle: '2026' },
-  { label: 'Year nine', subtitle: '2027' },
+  { label: 'The year we met',   subtitle: '2019' },
+  { label: 'Year one (covid)',   subtitle: '2020' },
+  { label: 'Year two', subtitle: '2021' },
+  { label: 'Year three', subtitle: '2022' },
+  { label: 'Year four', subtitle: '2023' },
+  { label: 'Year five', subtitle: '2024' },
+  { label: 'Year six', subtitle: '2025' },
+  { label: 'Year seven', subtitle: '2026' },
+  { label: 'Year eight', subtitle: '2027' }
 ];
 
 const allPhotos: PhotoEntry[] = [
-  { src: img1,  caption: 'How it all started',      chapter: 0 },
-  { src: img2,  caption: 'First Meet',          chapter: 0 },
-  { src: img3,  caption: 'Side by side',            chapter: 2 },
-  { src: img4,  caption: 'Finding each other',  chapter: 3 },
-  { src: img5,  caption: 'Adventures together', chapter: 4 },
-  { src: img6,  caption: 'Our favorite places', chapter: 5 },
-  { src: img7,  caption: 'Always smiling',      chapter: 6 },
-  { src: img8,  caption: 'Wherever we go',      chapter: 6 },
-  { src: img9,  caption: 'A trip to remember',  chapter: 6 },
-  { src: img10, caption: 'The question',        chapter: 7 },
-  { src: img11, caption: 'She said yes',        chapter: 7 },
-  { src: img12, caption: 'Forever starts now',  chapter: 8 },
+  { src: howItStarted,  caption: 'Aug 27: How it all started',      chapter: 0 },
+  { src: holdingHands,  caption: 'First meet',          chapter: 0 },
+  { src: cleveland,  caption: 'Cleveland, OH',            chapter: 0 },
+  { src: erie1,  caption: 'First getaway together',  chapter: 1 },
+  { src: firstBirthdayHangout,  caption: 'First birthday hangout', chapter: 1 },
+  { src: erie2,  caption: 'Random field in Erie',      chapter: 1 },
+  { src: bandanasFirstBirthdayCelebration,  caption: 'Celebrating Bandana\'s birthday together for the first time ', chapter: 2 },
+  { src: erie3,  caption: 'Went back to Erie',      chapter: 2 },
+  { src: erie4,  caption: 'A little hike in Erie',  chapter: 2 },
+  { src: firstFlight, caption: 'First flight together to Florida',        chapter: 2 },
+  { src: parasailing, caption: "Parasailing", chapter: 2},
+  { src: mirrorSelfie, caption: "Mirror selfie before a long drive to Sanibel Island", chapter: 2},
+  { src: jetSkiing, caption: "Jet Skiing in Sanibel Island", chapter: 2},
+  { src: alleghany, caption: "Short trip in Allegheny National Forest", chapter: 2},
+  { src: redSandBeach, caption: "Saw the red sand beach in Maui, Hawaii", chapter: 3},
+  { src: skydiving, caption: "Flew to the island of Oahu and skydived!", chapter: 3},
+  { src: horseRiding, caption: "Horseriding for the first time!", chapter: 3},
+  { src: kayaking, caption: "Kayaking in the ocean!", chapter: 3},
+  { src: washingtonDC, caption: "Random park in Washington, DC!", chapter: 3},
+  { src: macafeeKnob, caption: "Made it to the summit of McAfee Knob in Virginia", chapter: 3},
+  { src: gatlinburgh, caption: "Gatlinburg, Tennessee", chapter: 3},
+  { src: cooperStatePark, caption: "Coopers Rock State Forest in the fall in West Virginia!", chapter: 3},
+  { src: niagaraFalls, caption: "First time visiting the Niagara Falls together!", chapter: 4},
+  { src: lanternFestival, caption: "Lantern Festival 2023 in New Castle, PA", chapter: 4},
+  { src: lanternFstival3, caption: "Us", chapter: 4},
+  { src: lanternFestival2, caption: "Lighting it off!", chapter: 4},
+  { src: randomPark, caption: "A random park in Ohio", chapter: 4},
+  { src: laFortuna, caption: "La Fortuna waterfall in Costa Rica!", chapter: 4},
+  { src: volcanoHike, caption: "Volcano hike", chapter: 4},
+  { src: smallTown, caption: "Spent a night at a beautiful little town", chapter: 4},
+  { src: emptyBeach, caption: "Had the entire beach to ourselves", chapter: 4},
+  { src: maunaKea, caption: "On top of Mauna Kea - mountain taller than everest where the wind almost took Bandana with it", chapter: 5},
+  { src: oceanTidePool, caption: "Swimming in a natural ocean tide pool in the big island of Hawaii", chapter: 5},
+  { src: blackSandBeach, caption: "The most famous black sand beach of Hawaii", chapter: 5},
+  { src: graduation, caption: "Bandana's graduation 🎉", chapter: 5},
+  { src: nepal, caption:"Nepal ❤️", chapter: 5},
+  { src: mandir, caption: "First mandir visit together", chapter: 5},
+  { src: koriHike, caption: "Kori hike ", chapter: 5},
+  { src: koriTop, caption: "Made it to the top", chapter: 5},
+  { src: ghandruk, caption: "Ghandruk village", chapter: 5},
+  { src: atvRide, caption: "Atv ride", chapter: 5},
+  { src: chiyaBari, caption: "Chiya bari", chapter: 5},
+  { src: guatemala, caption: "Guatemala 🇬🇹", chapter: 6},
+  { src: guatemalaHobit, caption: "Hobbitenango", chapter: 6},
+  { src: guatemalaVolcanoHike, caption: "Acatenango hike to see active Volcano", chapter: 6},
+  { src: volcanoErupting, caption: "Volcano erupting! 🌋", chapter: 6},
+  { src: reflectionLake, caption: "Took a little hike to see the Matterhorn mountain in Swiss", chapter: 6},
+  { src: zermatt, caption: "❤️", chapter: 6},
+  { src: oeschinensee, caption: "Our favorite hike of all time: Oeschinensee Lake. Camera did not do justice here.", chapter: 6},
+  { src: lauterbrunnen, caption: "The iconic view of Lauterbrunnen", chapter: 6},
+  { src: murren2, caption: "Got to experience what it's like to live inside your dream", chapter: 6},
+  { src: chasingWaterfall, caption: "Chasing waterfalls", chapter: 6},
+  { src: stoos, caption: "She was complaining on the way... but happy now :)", chapter: 6},
+  { src: rosenlaui, caption: "Happy moments", chapter: 6},
+  { src: dolomites, caption: "Made it to the Dolomites, Italy", chapter: 6},
+  { src: img3, caption: 'Aug 27, 2025: she said yes 😌',        chapter: 6 },
+  { src: venice, caption: "A moment from Venice", chapter: 6},
+  { src: lakeComo, caption: "Lake como :)", chapter: 6},
+  { src: florance, caption: "We really liked Florance!", chapter: 6},
+  { src: tuscany, caption: "After a lot of convincing...she agreed to see the Gladiator road :)", chapter: 6},
+  { src: capri, caption: "Capri Island - Don't let instagram fool you", chapter: 6},
+  { src: amalfi, caption: "Strolling around amalfi coast at night", chapter: 6},
+  { src: romeOutside, caption: "You know there is still kindness in the world when a stranger takes your picture :)", chapter: 6},
+  { src: rome, caption: "Got lucky and saw the colosseum for free :)", chapter:6},
+  { src: tulum, caption: 'Tulum, Mexico',  chapter: 7 },
+  { src: mexicoBirthday, caption: "Celebrating Bandana's birthday", chapter: 7},
+  { src: sevenWonders, caption: "Chichén Itzá - one of the seven wonders of the world", chapter: 7},
+  { src: jamaica_night_beach, caption: "Late night swim at a local beach in Jamaica", chapter: 7},
+  { src: jamaica_east, caption: "The east side of Jamaica", chapter: 7},
+  { src: jamaica_rafting, caption: "Bamboo rafting", chapter: 7},
+  { src: jamaicaFrench, caption: "Frenchman's Cove beach - a true hidden gem", chapter: 7},
+  { src: wvWaterfall, caption: "Blackwater Falls in West Virginia", chapter: 7},
+  { src: sunflowerField, caption: "We finally went to a sunflower field 🌻", chapter: 7},
+  { src: wvSenecaRocks, caption: "Absolutely loved the fall version of Seneca Rocks in West Virginia!", chapter: 7},
+  { src: wvWaterfall2, caption: "Discovered a new waterfall :)", chapter: 7}
 ];
 
 const N = allPhotos.length;
@@ -74,7 +200,7 @@ function PolaroidStack({ stackIndex, onOpen, sizes }: { stackIndex: number; onOp
   return (
     <div className="relative w-full" style={{ height: 'min(460px, 88vw)' }}>
       {allPhotos.map((photo, i) => {
-        const { rot, x } = scatter[i];
+        const { rot, x } = scatter[i % scatter.length];
         const stacked   = i <= stackIndex;
         const isPeek    = i === stackIndex + 1;
         const isHidden  = i > stackIndex + 1;
@@ -208,9 +334,9 @@ function GalleryScroller() {
   const touchStartY = useRef(0);
   const touchActive = useRef(false);
   const lastAdvance = useRef(0); // timestamp of last advance/retreat
-  const WHEEL_THRESHOLD = 340;
+  const WHEEL_THRESHOLD = 100;
   const TOUCH_THRESHOLD = 65;
-  const COOLDOWN_MS = 800; // min ms between photo changes
+  const COOLDOWN_MS = 1000; // min ms between photo changes
 
   const advance = useCallback(() => setStackIndex((i) => Math.min(i + 1, N - 1)), []);
   const retreat = useCallback(() => setStackIndex((i) => Math.max(i - 1, 0)), []);
