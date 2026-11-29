@@ -180,6 +180,9 @@ const allPhotos: PhotoEntry[] = [
 
 const N = allPhotos.length;
 
+// First photo of each chapter (-1 when a chapter has no photos yet — its tab is hidden).
+const chapterStarts = chapterLabels.map((_, c) => allPhotos.findIndex((p) => p.chapter === c));
+
 const scatter = [
   { rot: -2,   x:  0  },
   { rot:  3.5, x:  14 },
@@ -274,15 +277,31 @@ function PolaroidStack({ stackIndex, onOpen, sizes, compact }: { stackIndex: num
 // ─── Lightbox ────────────────────────────────────────────────────────────────
 function Lightbox({ index, onClose, onPrev, onNext }: { index: number; onClose: () => void; onPrev: () => void; onNext: () => void }) {
   const photo = allPhotos[index];
+  const [direction, setDirection] = useState(0); // -1 = previous, 1 = next (for the slide animation)
+  const SWIPE_PX = 60;
+  const SWIPE_VELOCITY = 400;
+
+  const goPrev = useCallback(() => { setDirection(-1); onPrev(); }, [onPrev]);
+  const goNext = useCallback(() => { setDirection(1); onNext(); }, [onNext]);
+
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
-      if (e.key === 'ArrowLeft') onPrev();
-      if (e.key === 'ArrowRight') onNext();
+      if (e.key === 'ArrowLeft') goPrev();
+      if (e.key === 'ArrowRight') goNext();
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [onClose, onPrev, onNext]);
+  }, [onClose, goPrev, goNext]);
+
+  // Preload the neighbours so swiping feels instant.
+  useEffect(() => {
+    for (const offset of [-1, 1]) {
+      const neighbour = allPhotos[(index + offset + N) % N];
+      const img = new window.Image();
+      img.src = neighbour.src.src;
+    }
+  }, [index]);
 
   return (
     <motion.div
@@ -290,6 +309,10 @@ function Lightbox({ index, onClose, onPrev, onNext }: { index: number; onClose: 
       className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-black/85 backdrop-blur-sm p-6"
       style={{ minHeight: '100dvh' }}
       onClick={onClose}
+      data-lightbox
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Photo ${index + 1} of ${N}`}
     >
       <motion.div
         initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }} transition={{ duration: 0.25 }}
@@ -297,29 +320,59 @@ function Lightbox({ index, onClose, onPrev, onNext }: { index: number; onClose: 
         className="flex flex-col items-center w-full max-w-lg"
         style={{ maxHeight: 'calc(100dvh - 80px)' }}
       >
-        <div className="bg-white shadow-2xl w-full flex flex-col" style={{ padding: '12px 12px 24px 12px', minHeight: 0 }}>
+        <div className="bg-white shadow-2xl w-full flex flex-col overflow-hidden" style={{ padding: '12px 12px 24px 12px', minHeight: 0 }}>
           {/* Close button */}
           <div className="flex justify-end mb-2 flex-shrink-0">
-            <button onClick={onClose} className="text-[#8B7355]/60 hover:text-[#3D3229] transition-colors">
+            <button onClick={onClose} aria-label="Close" className="text-[#8B7355]/60 hover:text-[#3D3229] transition-colors">
               <X className="w-6 h-6" />
             </button>
           </div>
-          <div className="flex-1 flex items-center justify-center" style={{ minHeight: 0 }}>
-            <Image
-              src={photo.src}
-              alt={photo.caption}
-              style={{ maxWidth: '100%', maxHeight: '45vh', width: 'auto', height: 'auto', objectFit: 'contain', display: 'block' }}
-              sizes="(max-width: 768px) 92vw, 600px"
-            />
-          </div>
-          <p className="text-center text-base mt-4 flex-shrink-0 text-[#6B5B4E]" style={{ fontFamily: "'Lora', serif" }}>{photo.caption}</p>
+          <AnimatePresence mode="wait" initial={false} custom={direction}>
+            <motion.div
+              key={index}
+              custom={direction}
+              variants={{
+                enter: (d: number) => ({ x: d * 70, opacity: 0 }),
+                center: { x: 0, opacity: 1 },
+                exit: (d: number) => ({ x: d * -70, opacity: 0 }),
+              }}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ duration: 0.16, ease: 'easeOut' }}
+              drag="x"
+              dragSnapToOrigin
+              dragElastic={0.5}
+              onDragEnd={(_, info) => {
+                if (info.offset.x < -SWIPE_PX || info.velocity.x < -SWIPE_VELOCITY) goNext();
+                else if (info.offset.x > SWIPE_PX || info.velocity.x > SWIPE_VELOCITY) goPrev();
+              }}
+              className="flex flex-col cursor-grab active:cursor-grabbing"
+              style={{ minHeight: 0, touchAction: 'pan-y' }}
+              data-testid="lightbox-photo"
+            >
+              <div className="flex-1 flex items-center justify-center" style={{ minHeight: 0 }}>
+                <Image
+                  src={photo.src}
+                  alt={photo.caption}
+                  draggable={false}
+                  style={{ maxWidth: '100%', maxHeight: '45vh', width: 'auto', height: 'auto', objectFit: 'contain', display: 'block', userSelect: 'none' }}
+                  sizes="(max-width: 768px) 92vw, 600px"
+                />
+              </div>
+              <p className="text-center text-base mt-4 mb-0 flex-shrink-0 text-[#6B5B4E]" style={{ fontFamily: "'Lora', serif" }}>{photo.caption}</p>
+            </motion.div>
+          </AnimatePresence>
         </div>
         <div className="flex items-center justify-between w-full mt-4 px-1 flex-shrink-0">
-          <button onClick={onPrev} className="flex items-center gap-1 text-white/70 hover:text-white transition-colors text-sm">
+          <button onClick={goPrev} className="flex items-center gap-1 py-2 pr-3 text-white/70 hover:text-white transition-colors text-sm">
             <ChevronLeft className="w-5 h-5" /> Prev
           </button>
-          <span className="text-white/40 text-sm">{index + 1} / {N}</span>
-          <button onClick={onNext} className="flex items-center gap-1 text-white/70 hover:text-white transition-colors text-sm">
+          <span className="text-center text-white/40 text-sm">
+            {index + 1} / {N}
+            <span className="block text-[10px] text-white/30 sm:hidden">swipe to browse</span>
+          </span>
+          <button onClick={goNext} className="flex items-center gap-1 py-2 pl-3 text-white/70 hover:text-white transition-colors text-sm">
             Next <ChevronRight className="w-5 h-5" />
           </button>
         </div>
@@ -398,10 +451,97 @@ function ProgressDots({ stackIndex, mobile, onJump }: { stackIndex: number; mobi
   );
 }
 
+// Tappable chapter tabs: a sideways-scrolling row of years on phones, a short list on desktop.
+function ChapterTabs({ stackIndex, mobile, onJump }: { stackIndex: number; mobile?: boolean; onJump: (i: number) => void }) {
+  const activeChapter = allPhotos[stackIndex].chapter;
+  const rowRef = useRef<HTMLDivElement>(null);
+
+  // Keep the active year tab in view on phones (scroll the row only, never the page).
+  useEffect(() => {
+    if (!mobile) return;
+    const row = rowRef.current;
+    const active = row?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (!row || !active) return;
+    const left = active.offsetLeft - (row.clientWidth - active.offsetWidth) / 2;
+    row.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+  }, [activeChapter, mobile]);
+
+  const tabs = chapterLabels
+    .map((chapter, c) => ({ ...chapter, c, start: chapterStarts[c] }))
+    .filter((t) => t.start >= 0);
+
+  if (mobile) {
+    return (
+      <div
+        ref={rowRef}
+        data-gallery-dots
+        className="flex gap-1.5 overflow-x-auto px-6 pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        style={{ touchAction: 'pan-x', maxWidth: '100vw' }}
+        role="tablist"
+        aria-label="Jump to a year"
+      >
+        {tabs.map((t) => {
+          const active = t.c === activeChapter;
+          return (
+            <button
+              key={t.c}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              aria-current={active ? 'true' : undefined}
+              aria-label={`${t.label}: ${t.subtitle}`}
+              onClick={() => onJump(t.start)}
+              className={`flex-shrink-0 rounded-full border px-3 py-1 text-xs font-semibold tabular-nums transition-colors ${
+                active
+                  ? 'border-[#8B7355] bg-[#8B7355] text-white'
+                  : 'border-[#E3D6C8] bg-white/70 text-[#8B7355] active:bg-[#F1E8DE]'
+              }`}
+              style={{ touchAction: 'manipulation' }}
+            >
+              {t.subtitle}
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
+
+  return (
+    <nav aria-label="Jump to a year" className="flex flex-col gap-0.5">
+      {tabs.map((t) => {
+        const active = t.c === activeChapter;
+        return (
+          <button
+            key={t.c}
+            type="button"
+            aria-current={active ? 'true' : undefined}
+            onClick={() => onJump(t.start)}
+            className={`group flex items-center gap-2.5 rounded-lg py-1 text-left text-xs transition-colors ${
+              active ? 'text-[#3D3229]' : 'text-[#8B7355]/60 hover:text-[#8B7355]'
+            }`}
+          >
+            <span
+              className={`h-px transition-all duration-300 ${active ? 'w-6 bg-[#8B7355]' : 'w-3 bg-[#D4C4B0] group-hover:w-4'}`}
+              aria-hidden="true"
+            />
+            <span className={`tabular-nums ${active ? 'font-semibold' : ''}`}>{t.subtitle}</span>
+            <span className="truncate">{t.label}</span>
+          </button>
+        );
+      })}
+    </nav>
+  );
+}
+
 function ChapterLabel({ stackIndex, mobile, onJump }: { stackIndex: number; mobile?: boolean; onJump: (i: number) => void }) {
   const activeChapter = allPhotos[stackIndex].chapter;
   return (
     <div className={`flex flex-col ${mobile ? 'gap-1.5 items-center text-center' : 'gap-3 items-start text-left'}`}>
+      {mobile && (
+        <div className="mb-1 w-[calc(100%+3rem)] self-center">
+          <ChapterTabs stackIndex={stackIndex} mobile onJump={onJump} />
+        </div>
+      )}
       <AnimatePresence mode="wait">
         <motion.div key={activeChapter} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.35 }}>
           <p className="text-sm sm:text-base font-bold text-[#3D3229] leading-snug" style={{ fontFamily: "'Playfair Display', serif" }}>
@@ -411,11 +551,18 @@ function ChapterLabel({ stackIndex, mobile, onJump }: { stackIndex: number; mobi
         </motion.div>
       </AnimatePresence>
       <ProgressDots stackIndex={stackIndex} mobile={mobile} onJump={onJump} />
-      <p className={`text-xs text-[#8B7355]/50 ${mobile ? 'mb-0' : ''}`}>
-        {stackIndex < N - 1
-          ? (mobile ? 'swipe up to reveal more' : 'scroll to reveal more')
-          : (mobile ? 'tap a photo to view' : 'click a photo to view')}
-      </p>
+      {!mobile && (
+        <div className="mt-3 border-t border-[#E8DDD5] pt-3">
+          <ChapterTabs stackIndex={stackIndex} onJump={onJump} />
+        </div>
+      )}
+      {(!mobile || stackIndex === 0 || stackIndex === N - 1) && (
+        <p className={`text-xs text-[#8B7355]/50 ${mobile ? 'mb-0' : ''}`}>
+          {stackIndex < N - 1
+            ? (mobile ? 'swipe up to reveal more' : 'scroll to reveal more')
+            : (mobile ? 'tap a photo to view' : 'click a photo to view')}
+        </p>
+      )}
     </div>
   );
 }
@@ -495,6 +642,7 @@ function GalleryScroller() {
   useEffect(() => {
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
+      if (lightboxIndex !== null) return; // viewer open: don't move the stack behind it
       if (e.deltaY > 0 && stackIndex < N - 1) {
         wheelBuffer.current += e.deltaY;
         if (wheelBuffer.current >= WHEEL_THRESHOLD && Date.now() - lastAdvance.current >= COOLDOWN_MS) {
@@ -517,7 +665,7 @@ function GalleryScroller() {
       // The body position:fixed lock already prevents iOS native scroll.
       // Only skip tracking if the touch is on the nav itself.
       const target = e.target instanceof Element ? e.target : null;
-      if (target?.closest('nav') || target?.closest('[data-gallery-dots]')) {
+      if (lightboxIndex !== null || target?.closest('nav') || target?.closest('[data-gallery-dots]') || target?.closest('[data-lightbox]')) {
         touchActive.current = false;
       }
     };
@@ -556,7 +704,7 @@ function GalleryScroller() {
       window.removeEventListener('touchmove', onTouchMove);
       window.removeEventListener('touchend', onTouchEnd);
     };
-  }, [stackIndex, advance, retreat]);
+  }, [stackIndex, advance, retreat, lightboxIndex]);
 
   const openLightbox = useCallback((i: number) => setLightboxIndex(i), []);
 
