@@ -13,8 +13,8 @@ export const ceremonyEvent: EventData = {
   reminderMinutes: 10080,  // 1 week before
   reminderMinutes2: 2880,  // 2 days before
   allDay: true,
-  lat: 40.28940,
-  lng: -79.99870,
+  lat: 40.30449262362503,
+  lng: -79.99557655041244,
   timezone: 'America/New_York',
 };
 
@@ -30,7 +30,7 @@ export const receptionEvent: EventData = {
   reminderMinutes: 10080,  // 1 week before
   reminderMinutes2: 2880,  // 2 days before
   allDay: false,
-  lat: 39.94860,
-  lng: -82.83140,
+  lat: 39.91262119665918,
+  lng: -82.88262150854234,
   timezone: 'America/New_York',
 };
