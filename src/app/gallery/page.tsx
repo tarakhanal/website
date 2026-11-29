@@ -334,9 +334,9 @@ function GalleryScroller() {
   const touchStartY = useRef(0);
   const touchActive = useRef(false);
   const lastAdvance = useRef(0); // timestamp of last advance/retreat
-  const WHEEL_THRESHOLD = 100;
+  const WHEEL_THRESHOLD = 340;
   const TOUCH_THRESHOLD = 65;
-  const COOLDOWN_MS = 1000; // min ms between photo changes
+  const COOLDOWN_MS = 800; // min ms between photo changes
 
   const advance = useCallback(() => setStackIndex((i) => Math.min(i + 1, N - 1)), []);
   const retreat = useCallback(() => setStackIndex((i) => Math.max(i - 1, 0)), []);
