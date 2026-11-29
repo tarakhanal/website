@@ -196,9 +196,18 @@ const scatter = [
 ];
 
 // ─── Polaroid Stack ───────────────────────────────────────────────────────────
-function PolaroidStack({ stackIndex, onOpen, sizes }: { stackIndex: number; onOpen: (i: number) => void; sizes: string }) {
+// On phones the card is sized by screen width AND height so the next photo
+// always peeks out below the current one, even on short screens.
+const MOBILE_CARD_W = 'min(400px, 76vw, 46svh)';
+
+function PolaroidStack({ stackIndex, onOpen, sizes, compact }: { stackIndex: number; onOpen: (i: number) => void; sizes: string; compact?: boolean }) {
+  const cardWidth = compact ? MOBILE_CARD_W : 'min(400px, 88vw)';
+  const peekY = compact ? '103%' : '110%';
   return (
-    <div className="relative w-full" style={{ height: 'min(460px, 88vw)' }}>
+    <div
+      className="relative w-full"
+      style={{ height: compact ? `calc(${MOBILE_CARD_W} * 0.75 + 76px)` : 'min(460px, 88vw)' }}
+    >
       {allPhotos.map((photo, i) => {
         const { rot, x } = scatter[i % scatter.length];
         const stacked   = i <= stackIndex;
@@ -207,7 +216,7 @@ function PolaroidStack({ stackIndex, onOpen, sizes }: { stackIndex: number; onOp
         // Keep peek card elevated so it animates OUT on top when scrolling back,
         // not from behind the pile. Hidden cards go to 0.
         const zIndex    = stacked ? i + 1 : isPeek ? stackIndex + 2 : 0;
-        const yVal      = stacked ? '0%' : isPeek ? '110%' : '300%';
+        const yVal      = stacked ? '0%' : isPeek ? peekY : '300%';
         const xVal      = stacked ? x : 0;
         const rotVal    = stacked ? rot : 0;
         const clickable = stacked || isPeek;
@@ -224,12 +233,12 @@ function PolaroidStack({ stackIndex, onOpen, sizes }: { stackIndex: number; onOp
               transition={{ duration: 0.2 }}
               onClick={() => clickable && onOpen(i)}
               className="bg-white shadow-2xl flex flex-col"
-              style={{ padding: '12px 12px 52px 12px', width: 'min(400px, 88vw)', rotate: `${rotVal}deg`, cursor: clickable ? 'pointer' : 'default' }}
+              style={{ padding: compact ? '10px 10px 40px 10px' : '12px 12px 52px 12px', width: cardWidth, rotate: `${rotVal}deg`, cursor: clickable ? 'pointer' : 'default' }}
             >
               <div className="relative overflow-hidden" style={{ aspectRatio: '4/3' }}>
                 <Image src={photo.src} alt={photo.caption} fill sizes={sizes} className="object-cover" />
               </div>
-              <p className="text-center text-sm mt-3 text-[#6B5B4E]" style={{ fontFamily: "'Lora', serif" }}>
+              <p className={`text-center text-sm text-[#6B5B4E] ${compact ? 'mt-2.5 mb-0 line-clamp-2 leading-snug' : 'mt-3'}`} style={{ fontFamily: "'Lora', serif" }}>
                 {photo.caption}
               </p>
             </motion.div>
@@ -370,7 +379,7 @@ function ProgressDots({ stackIndex, mobile, onJump }: { stackIndex: number; mobi
 function ChapterLabel({ stackIndex, mobile, onJump }: { stackIndex: number; mobile?: boolean; onJump: (i: number) => void }) {
   const activeChapter = allPhotos[stackIndex].chapter;
   return (
-    <div className={`flex flex-col gap-3 ${mobile ? 'items-center text-center' : 'items-start text-left'}`}>
+    <div className={`flex flex-col ${mobile ? 'gap-1.5 items-center text-center' : 'gap-3 items-start text-left'}`}>
       <AnimatePresence mode="wait">
         <motion.div key={activeChapter} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.35 }}>
           <p className="text-sm sm:text-base font-bold text-[#3D3229] leading-snug" style={{ fontFamily: "'Playfair Display', serif" }}>
@@ -380,7 +389,7 @@ function ChapterLabel({ stackIndex, mobile, onJump }: { stackIndex: number; mobi
         </motion.div>
       </AnimatePresence>
       <ProgressDots stackIndex={stackIndex} mobile={mobile} onJump={onJump} />
-      <p className="text-xs text-[#8B7355]/50">
+      <p className={`text-xs text-[#8B7355]/50 ${mobile ? 'mb-0' : ''}`}>
         {stackIndex < N - 1
           ? (mobile ? 'swipe up to reveal more' : 'scroll to reveal more')
           : (mobile ? 'tap a photo to view' : 'click a photo to view')}
@@ -535,12 +544,12 @@ function GalleryScroller() {
         className="flex flex-col items-center px-6 sm:px-12"
         style={{
           minHeight: '100svh',
-          paddingTop: 'clamp(1.5rem, 6vw, 5rem)',
+          paddingTop: 'clamp(0.75rem, 4vw, 5rem)',
           touchAction: 'none',
         }}
       >
         {/* Mobile: chapter label above stack — sticky so it stays visible */}
-        <div className="sm:hidden w-full max-w-lg mb-6 sticky top-20 z-20 bg-[#F7F3EE] py-2">
+        <div className="sm:hidden w-full max-w-lg mb-3 sticky top-20 z-20 bg-[#F7F3EE] py-1">
           <ChapterLabel stackIndex={stackIndex} mobile onJump={jumpTo} />
         </div>
 
@@ -556,7 +565,7 @@ function GalleryScroller() {
 
         {/* Mobile: stack centered */}
         <div className="sm:hidden w-full" style={{ marginTop: stackIndex === N - 1 ? 'min(100px, 18vw)' : 0, transition: 'margin-top 0.4s ease' }}>
-          <PolaroidStack stackIndex={stackIndex} onOpen={openLightbox} sizes="88vw" />
+          <PolaroidStack stackIndex={stackIndex} onOpen={openLightbox} sizes="76vw" compact />
         </div>
 
         {/* Spacer so peek card shows fully on mobile — hidden when all stacked */}
@@ -585,12 +594,12 @@ export default function GalleryPage() {
     <main className="bg-[#F7F3EE] min-h-screen overflow-x-hidden">
       <Navigation />
 
-      <section className="pt-30 md:pt-25 px-4 text-center">
+      <section className="pt-24 md:pt-25 px-4 text-center">
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.6, delay: 0.2 }}
-          className="page-subtitle text-lg text-[#8B7355]"
+          className="page-subtitle mb-0 text-lg text-[#8B7355]"
         >
           Moments from our journey together
         </motion.p>
