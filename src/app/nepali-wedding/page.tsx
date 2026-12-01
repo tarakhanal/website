@@ -3,8 +3,8 @@ import Navigation from '@/components/Navigation';
 import PageHeader from '@/components/PageHeader';
 
 export const metadata: Metadata = {
-  title: 'A Nepali Wedding | Tara & Bandana',
-  description: 'A short guest guide to Hindu wedding traditions in Jhapa and among Bhutanese Nepali families.',
+  title: 'Wedding Ceremony | Tara & Bandana',
+  description: 'A guest guide to the Nepali Hindu traditions in Tara and Bandana’s wedding ceremony.',
 };
 
 const traditions = [
@@ -74,8 +74,8 @@ export default function NepaliWeddingPage() {
     <main className="min-h-screen bg-gradient-to-b from-[#FAFAF8] to-[#F5F1ED]">
       <Navigation />
       <PageHeader
-        title="A Nepali Wedding"
-        subtitle="Follow a Nepali Hindu wedding from the groom’s arrival to the reception. These traditions are familiar to many families in Jhapa, in eastern Nepal, and to many Bhutanese Nepali families. The order can vary by family."
+        title="Wedding Ceremony"
+        subtitle="With our families beside us, we’ll exchange flower garlands and circle the sacred fire as we begin our life as husband and wife."
       />
 
       <ol className="mx-auto max-w-3xl px-6 pb-16 sm:px-8 md:pb-24">
