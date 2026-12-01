@@ -59,6 +59,14 @@ const traditions = [
       the groom’s family welcomes the bride when they arrive at his home.
     </>,
   },
+  {
+    title: 'The reception',
+    description: <>
+      Family and friends share a <i>bhoj</i>, a wedding feast, and offer the
+      newlyweds their good wishes. We’ll celebrate in Columbus the day after
+      our ceremony. We hope you’ll join us on the dance floor!
+    </>,
+  },
 ];
 
 export default function NepaliWeddingPage() {
@@ -67,7 +75,7 @@ export default function NepaliWeddingPage() {
       <Navigation />
       <PageHeader
         title="A Nepali Wedding"
-        subtitle="Follow a Nepali Hindu ceremony from the groom’s arrival to the bride’s farewell. These traditions are familiar to many families in Jhapa, in eastern Nepal, and to many Bhutanese Nepali families. The order can vary by family."
+        subtitle="Follow a Nepali Hindu wedding from the groom’s arrival to the reception. These traditions are familiar to many families in Jhapa, in eastern Nepal, and to many Bhutanese Nepali families. The order can vary by family."
       />
 
       <ol className="mx-auto max-w-3xl px-6 pb-16 sm:px-8 md:pb-24">
