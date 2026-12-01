@@ -10,10 +10,10 @@ const navItems = [
   { label: 'Home', href: '/home' },
   { label: 'Our Story', href: '/story' },
   { label: 'Timeline', href: '/timeline' },
-  { label: 'Nepali Wedding', href: '/nepali-wedding' },
   { label: 'Moments', href: '/gallery' },
   { label: 'Registry', href: '/registry' },
   { label: 'Music', href: '/music' },
+  { label: 'Traditions', href: '/nepali-wedding' },
   { label: 'FAQs', href: '/faqs' },
 ];
 
