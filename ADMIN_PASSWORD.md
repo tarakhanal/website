@@ -19,4 +19,9 @@ Change the account password through Supabase Authentication. Guests can read the
 
 ## Existing installations
 
-Without `NEXT_PUBLIC_ADMIN_EMAIL`, the existing password login still opens guest code and song management. The timeline switch displays setup instructions. The previous `NEXT_PUBLIC_ADMIN_PASSWORD` is bundled into that public static build. Choose a different password for the Supabase account.
+The login field shows which password the build expects.
+
+- **Admin panel password** opens guest code and song management. The build uses `NEXT_PUBLIC_ADMIN_PASSWORD` when configured, then `REGISTRY_ADMIN_PASSWORD` from older installations. The static site receives a salted password verifier. The timeline switch requires a Supabase admin account.
+- **Supabase admin password** appears when `NEXT_PUBLIC_ADMIN_EMAIL` is configured. Use the Supabase Authentication password for that wedding admin account.
+
+Restart the development server or rebuild the static site after changing admin environment settings.

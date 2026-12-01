@@ -3,6 +3,7 @@
 import { useState, useEffect, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import AdminTimelineSetting from '@/components/AdminTimelineSetting';
+import { matchesLegacyAdminPassword } from '@/lib/legacyAdminPassword';
 import AdminSongCleanup from '@/components/AdminSongCleanup';
 import {
   supabase,
@@ -16,7 +17,6 @@ import {
 } from '@/lib/supabase';
 
 const ADMIN_EMAIL = process.env.NEXT_PUBLIC_ADMIN_EMAIL?.trim();
-const ADMIN_PASSWORD = process.env.NEXT_PUBLIC_ADMIN_PASSWORD || 'wedding2024';
 const AUTH_KEY = 'admin_auth';
 const DEFAULT_SUPABASE_DB_LIMIT_MB = 500;
 
@@ -65,29 +65,26 @@ export default function AdminPage() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoginError('');
-    if (ADMIN_EMAIL) {
-      setSigningIn(true);
-      try {
+    setSigningIn(true);
+    try {
+      if (ADMIN_EMAIL) {
         const { data, error } = await supabase.auth.signInWithPassword({ email: ADMIN_EMAIL, password });
         if (error || data.user?.app_metadata.wedding_admin !== true) {
-          setLoginError('Could not sign in with this admin password.');
+          setLoginError('Could not sign in with the Supabase wedding admin account.');
           if (data.session) await supabase.auth.signOut({ scope: 'local' });
         }
-      } catch {
-        setLoginError('Could not reach the sign-in service. Please try again.');
-      } finally {
-        setPassword('');
-        setSigningIn(false);
+      } else if (await matchesLegacyAdminPassword(password)) {
+        try { localStorage.setItem(AUTH_KEY, 'true'); } catch { /* Session-only when storage is blocked. */ }
+        setAuthOverride(true);
+      } else {
+        setLoginError('Incorrect admin panel password.');
       }
-      return;
+    } catch {
+      setLoginError(ADMIN_EMAIL ? 'Could not reach the sign-in service. Please try again.' : 'Could not check the password. Please try again.');
+    } finally {
+      setPassword('');
+      setSigningIn(false);
     }
-    if (password === ADMIN_PASSWORD) {
-      localStorage.setItem(AUTH_KEY, 'true');
-      setAuthOverride(true);
-    } else {
-      setLoginError('Incorrect password');
-    }
-    setPassword('');
   };
 
   const handleLogout = async () => {
@@ -98,7 +95,7 @@ export default function AdminPage() {
         return;
       }
     }
-    localStorage.removeItem(AUTH_KEY);
+    try { localStorage.removeItem(AUTH_KEY); } catch { /* Storage may be disabled. */ }
     setAuthOverride(false);
     setPassword('');
     setGuestCodes([]);
@@ -263,11 +260,14 @@ export default function AdminPage() {
 
           <form onSubmit={handleLogin} className="space-y-5">
             <div>
-              <label htmlFor="admin-password-input" className="ui-label">Password</label>
+              <label htmlFor="admin-password-input" className="ui-label">
+                {ADMIN_EMAIL ? 'Supabase admin password' : 'Admin panel password'}
+              </label>
               <input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
                 id="admin-password-input"
                 placeholder="Enter admin password"
                 className="ui-input"
