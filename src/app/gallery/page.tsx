@@ -240,10 +240,11 @@ function PolaroidStack({ stackIndex, onOpen, sizes, compact }: { stackIndex: num
         return (
           <motion.div
             key={i}
-            // Reveal the new peek in place while the preceding photo slides up.
-            initial={isPeek && stackIndex > 0 ? { y: peekY, opacity: 0 } : false}
-            animate={{ y: isPeek ? peekY : '0%', x: isPeek ? 0 : x, opacity: 1 }}
-            transition={{ type: 'spring', stiffness: 120, damping: 22, opacity: { duration: 0.18 } }}
+            // Start a newly mounted preview where the hidden card used to wait below the stack.
+            initial={isPeek && stackIndex > 0 ? { y: '300%', x: 0 } : false}
+            animate={{ y: isPeek ? peekY : '0%', x: isPeek ? 0 : x }}
+            transition={{ type: 'spring', stiffness: 120, damping: 22 }}
+            // Keep the departing card above the pile as it slides back down to the preview.
             style={{ zIndex: i + 1, position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}
           >
             <motion.div
