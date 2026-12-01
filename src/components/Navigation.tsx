@@ -13,6 +13,7 @@ const navItems = [
   { label: 'Moments', href: '/gallery' },
   { label: 'Registry', href: '/registry' },
   { label: 'Music', href: '/music' },
+  { label: 'Traditions', href: '/nepali-wedding' },
   { label: 'FAQs', href: '/faqs' },
 ];
 
@@ -21,7 +22,7 @@ export default function Navigation() {
   const [scrolled, setScrolled] = useState(false);
   const { isMuted, hasStarted, toggle, hydrate } = useAudioStore();
 
-  useEffect(() => { hydrate(); }, []);
+  useEffect(() => { hydrate(); }, [hydrate]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -51,7 +52,7 @@ export default function Navigation() {
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-8">
+          <div className="hidden lg:flex items-center gap-6 xl:gap-8">
             {navItems.map((item) => (
               <Link key={item.href} href={item.href}>
                 <span className="text-[#3D3D3D] cursor-pointer font-medium text-sm uppercase tracking-wide transition-colors hover:text-[#D4AF85]">
@@ -66,14 +67,15 @@ export default function Navigation() {
           </div>
 
           {/* Mobile Menu Button */}
-          <div className="md:hidden flex items-center gap-3">
+          <div className="lg:hidden flex items-center gap-3">
             {hasStarted && (
               <MusicToggle isMuted={isMuted} onToggle={toggle} testId="music-toggle-mobile" />
             )}
             <button
-              className=""
               onClick={() => setIsOpen(!isOpen)}
               aria-label="Toggle menu"
+              aria-expanded={isOpen}
+              aria-controls="mobile-navigation"
               style={{ touchAction: 'manipulation' }}
             >
               {isOpen ? (
@@ -87,18 +89,20 @@ export default function Navigation() {
 
         {/* Mobile Navigation */}
         <div
-          className="md:hidden overflow-hidden transition-all duration-300"
-          style={{ maxHeight: isOpen ? '500px' : '0px', opacity: isOpen ? 1 : 0 }}
+          id="mobile-navigation"
+          inert={!isOpen}
+          className="lg:hidden overflow-y-auto overscroll-contain transition-all duration-300"
+          style={{ maxHeight: isOpen ? 'calc(100dvh - 5rem)' : '0px', opacity: isOpen ? 1 : 0 }}
         >
           <div className="px-4 py-4 space-y-3">
             {navItems.map((item) => (
-              <Link key={item.href} href={item.href}>
-                <div
-                  onClick={() => setIsOpen(false)}
-                  className="text-[#3D3D3D] py-4 px-4 rounded-lg font-medium text-xl uppercase tracking-wide cursor-pointer text-center transition-colors hover:text-[#8B7355]"
-                >
-                  {item.label}
-                </div>
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setIsOpen(false)}
+                className="block text-[#3D3D3D] py-3 px-4 rounded-lg font-medium text-xl uppercase tracking-wide text-center transition-colors hover:text-[#8B7355]"
+              >
+                {item.label}
               </Link>
             ))}
           </div>

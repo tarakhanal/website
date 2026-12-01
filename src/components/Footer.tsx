@@ -10,6 +10,7 @@ const footerLinks = [
   { label: 'Moments', href: '/gallery' },
   { label: 'Registry', href: '/registry' },
   { label: 'Music', href: '/music' },
+  { label: 'Traditions', href: '/nepali-wedding' },
   { label: 'FAQs', href: '/faqs' },
 ];
 

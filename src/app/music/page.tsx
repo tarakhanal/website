@@ -1470,15 +1470,7 @@ export default function MusicPage() {
           )}
 
           <p className="mt-3 text-center text-[11px] text-[#9B866F]">
-            Tap the album art to hear a 30-second preview · Previews courtesy of{' '}
-            <a
-              href="https://music.apple.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline underline-offset-2 hover:text-[#6D5744]"
-            >
-              Apple Music
-            </a>
+            Tap the album art to hear a 30-second preview.
           </p>
         </motion.div>
       </section>
