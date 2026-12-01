@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, useEffect, useCallback, useSyncExternalStore } from 'react';
+import { type CSSProperties, useRef, useState, useEffect, useCallback, useSyncExternalStore } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Navigation from '@/components/Navigation';
 import Image, { StaticImageData } from 'next/image';
@@ -86,6 +86,8 @@ interface PhotoEntry {
   src: StaticImageData;
   caption: string;
   chapter: number;
+  // A narrower image area gives vertically separated faces room in the 4:3 print.
+  previewStyle?: Pick<CSSProperties, 'objectPosition' | 'maxWidth'>;
 }
 
 const chapterLabels = [
@@ -103,34 +105,34 @@ const chapterLabels = [
 const allPhotos: PhotoEntry[] = [
   { src: howItStarted,  caption: 'Aug 27: How it all started',      chapter: 0 },
   { src: holdingHands,  caption: 'First meet',          chapter: 0 },
-  { src: cleveland,  caption: 'Cleveland, OH',            chapter: 0 },
-  { src: erie1,  caption: 'First getaway together',  chapter: 1 },
-  { src: firstBirthdayHangout,  caption: 'First birthday hangout', chapter: 1 },
-  { src: erie2,  caption: 'Random field in Erie',      chapter: 1 },
+  { src: cleveland, caption: 'Cleveland, OH', chapter: 0, previewStyle: { objectPosition: '50% 37%', maxWidth: '56%' } },
+  { src: erie1, caption: 'First getaway together', chapter: 1, previewStyle: { objectPosition: '50% 30%' } },
+  { src: firstBirthdayHangout, caption: 'First birthday hangout', chapter: 1, previewStyle: { objectPosition: '50% 18%', maxWidth: '76%' } },
+  { src: erie2, caption: 'Random field in Erie', chapter: 1, previewStyle: { objectPosition: '50% 18%' } },
   { src: bandanasFirstBirthdayCelebration,  caption: 'Celebrating Bandana\'s birthday together for the first time ', chapter: 2 },
-  { src: erie3,  caption: 'Went back to Erie',      chapter: 2 },
-  { src: erie4,  caption: 'A little hike in Erie',  chapter: 2 },
-  { src: firstFlight, caption: 'First flight together to Florida',        chapter: 2 },
-  { src: parasailing, caption: "Parasailing", chapter: 2},
+  { src: erie3, caption: 'Went back to Erie', chapter: 2, previewStyle: { objectPosition: '50% 25%', maxWidth: '83%' } },
+  { src: erie4, caption: 'A little hike in Erie', chapter: 2, previewStyle: { objectPosition: '50% 12%', maxWidth: '70%' } },
+  { src: firstFlight, caption: 'First flight together to Florida', chapter: 2, previewStyle: { objectPosition: '50% 29%', maxWidth: '72%' } },
+  { src: parasailing, caption: "Parasailing", chapter: 2, previewStyle: { objectPosition: '50% 64%', maxWidth: '65%' } },
   { src: mirrorSelfie, caption: "Mirror selfie before a long drive to Sanibel Island", chapter: 2},
   { src: jetSkiing, caption: "Jet Skiing in Sanibel Island", chapter: 2},
-  { src: alleghany, caption: "Short trip in Allegheny National Forest", chapter: 2},
+  { src: alleghany, caption: "Short trip in Allegheny National Forest", chapter: 2, previewStyle: { objectPosition: '50% 55%', maxWidth: '74%' } },
   { src: redSandBeach, caption: "Saw the red sand beach in Maui, Hawaii", chapter: 3},
   { src: skydiving, caption: "Flew to the island of Oahu and skydived!", chapter: 3},
   { src: horseRiding, caption: "Horseriding for the first time!", chapter: 3},
   { src: kayaking, caption: "Kayaking in the ocean!", chapter: 3},
   { src: washingtonDC, caption: "Random park in Washington, DC!", chapter: 3},
-  { src: macafeeKnob, caption: "Made it to the summit of McAfee Knob in Virginia", chapter: 3},
+  { src: macafeeKnob, caption: "Made it to the summit of McAfee Knob in Virginia", chapter: 3, previewStyle: { objectPosition: '50% 0%' } },
   { src: gatlinburgh, caption: "Gatlinburg, Tennessee", chapter: 3},
   { src: cooperStatePark, caption: "Coopers Rock State Forest in the fall in West Virginia!", chapter: 3},
   { src: niagaraFalls, caption: "First time visiting the Niagara Falls together!", chapter: 4},
   { src: lanternFestival, caption: "Lantern Festival 2023 in New Castle, PA", chapter: 4},
   { src: lanternFstival3, caption: "Us", chapter: 4},
-  { src: lanternFestival2, caption: "Lighting it off!", chapter: 4},
+  { src: lanternFestival2, caption: "Lighting it off!", chapter: 4, previewStyle: { objectPosition: '50% 25%' } },
   { src: randomPark, caption: "A random park in Ohio", chapter: 4},
   { src: laFortuna, caption: "La Fortuna waterfall in Costa Rica!", chapter: 4},
   { src: volcanoHike, caption: "Volcano hike", chapter: 4},
-  { src: smallTown, caption: "Spent a night at a beautiful little town", chapter: 4},
+  { src: smallTown, caption: "Spent a night at a beautiful little town", chapter: 4, previewStyle: { objectPosition: '50% 14%' } },
   { src: emptyBeach, caption: "Had the entire beach to ourselves", chapter: 4},
   { src: maunaKea, caption: "On top of Mauna Kea - mountain taller than everest where the wind almost took Bandana with it", chapter: 5},
   { src: oceanTidePool, caption: "Swimming in a natural ocean tide pool in the big island of Hawaii", chapter: 5},
@@ -154,7 +156,7 @@ const allPhotos: PhotoEntry[] = [
   { src: murren2, caption: "Got to experience what it's like to live inside your dream", chapter: 6},
   { src: chasingWaterfall, caption: "Chasing waterfalls", chapter: 6},
   { src: stoos, caption: "She was complaining on the way... but happy now :)", chapter: 6},
-  { src: rosenlaui, caption: "Happy moments", chapter: 6},
+  { src: rosenlaui, caption: "Happy moments", chapter: 6, previewStyle: { objectPosition: '50% 96%' } },
   { src: dolomites, caption: "Made it to the Dolomites, Italy", chapter: 6},
   { src: img3, caption: 'Aug 27, 2025: she said yes 😌',        chapter: 6 },
   { src: venice, caption: "A moment from Venice", chapter: 6},
@@ -255,7 +257,16 @@ function PolaroidStack({ stackIndex, onOpen, sizes, compact }: { stackIndex: num
               style={{ padding: compact ? '10px 10px 40px 10px' : '12px 12px 52px 12px', width: cardWidth, rotate: `${isPeek ? 0 : rot}deg`, cursor: clickable ? 'pointer' : 'default', pointerEvents: 'auto' }}
             >
               <div className="relative overflow-hidden" style={{ aspectRatio: '4/3' }}>
-                <Image src={photo.src} alt={photo.caption} fill sizes={sizes} className="object-cover" loading="eager" decoding="async" />
+                <Image
+                  src={photo.src}
+                  alt={photo.caption}
+                  fill
+                  sizes={sizes}
+                  className="mx-auto object-cover"
+                  style={photo.previewStyle}
+                  loading="eager"
+                  decoding="async"
+                />
               </div>
               <p className={`text-center text-sm text-[#6B5B4E] ${compact ? 'mt-2.5 mb-0 line-clamp-2 leading-snug' : 'mt-3'}`} style={{ fontFamily: "'Lora', serif" }}>
                 {photo.caption}
