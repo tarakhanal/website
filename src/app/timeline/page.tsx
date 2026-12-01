@@ -3,6 +3,8 @@
 import { motion } from 'framer-motion';
 import Navigation from '@/components/Navigation';
 import PageHeader from '@/components/PageHeader';
+import Link from 'next/link';
+import { useTimelineVisibility } from '@/components/ClientShell';
 import { Clock } from 'lucide-react';
 
 const timelineEvents = [
@@ -51,6 +53,19 @@ const timelineEvents = [
 ];
 
 export default function TimelinePage() {
+  const { visibility, refresh } = useTimelineVisibility();
+  if (visibility !== 'visible' && visibility !== 'unconfigured') {
+    return (
+      <main className="min-h-screen bg-[#FAFAF8] text-center">
+        <Navigation />
+        <PageHeader title={visibility === 'loading' ? 'Loading timeline…' :
+          visibility === 'hidden' ? 'The timeline is currently hidden' : 'Timeline unavailable'} />
+        {visibility === 'unavailable' && <button className="ui-btn ui-btn-ghost mr-2" onClick={() => void refresh()}>Try again</button>}
+        {visibility !== 'loading' && <Link href="/home" className="ui-btn ui-btn-primary">Back to wedding home</Link>}
+      </main>
+    );
+  }
+
   const containerVariants = {
     hidden: { opacity: 1 },
     visible: {

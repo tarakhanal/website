@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import SongCover from './SongCover';
 import { Trash2 } from 'lucide-react';
 import { getAllSongs, deleteSong, normalizeText, type SongData } from '@/lib/songs';
 
@@ -110,6 +111,7 @@ export default function AdminSongCleanup() {
       <ul className="max-h-[520px] overflow-y-auto divide-y divide-[#F1E8DF] rounded-lg border border-[#E8D5CC]">
         {visibleSongs.map((song) => (
           <li key={song.id} className="flex items-center gap-3 px-4 py-3" data-testid={`admin-song-row-${song.id}`}>
+            <SongCover title={song.title} url={song.artwork_url} lookupArtist={song.artist} />
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold text-[#6D5744]">{song.title}</p>
               <p className="truncate text-xs text-[#8B7355]">

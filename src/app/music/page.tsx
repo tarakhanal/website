@@ -1,6 +1,8 @@
 'use client';
 
 import Image from 'next/image';
+import SongCover from '@/components/SongCover';
+import { fetchSongMetadata, buildItunesSearchUrl, getHighResArtwork, type SongMetadata, type ItunesTrack } from '@/lib/songMetadata';
 import { motion, AnimatePresence } from 'framer-motion';
 import Navigation from '@/components/Navigation';
 import PageHeader from '@/components/PageHeader';
@@ -48,21 +50,6 @@ type SongSuggestion = {
   previewUrl: string;
 };
 
-type SongMetadata = {
-  albumName: string;
-  artworkUrl: string;
-  previewUrl: string;
-};
-
-type ItunesTrack = {
-  trackId?: number;
-  trackName?: string;
-  artistName?: string;
-  collectionName?: string;
-  artworkUrl100?: string;
-  previewUrl?: string;
-};
-
 // Tells BackgroundMusic to pause while a song preview plays (and resume after).
 const PREVIEW_START_EVENT = 'wedding-preview-start';
 const PREVIEW_STOP_EVENT = 'wedding-preview-stop';
@@ -89,15 +76,6 @@ const resetPreviewAudio = (audio: HTMLAudioElement | null) => {
   audio.removeAttribute('src');
   audio.load();
 };
-
-const getHighResArtwork = (url: string): string =>
-  url.replace(/\d+x\d+bb/, '300x300bb');
-
-// NOTE: do not add `media=music` here. With an iPhone/iPad user agent Apple answers
-// `media=music` searches with a 301 redirect to `musics://…` (the Music app), which
-// fetch() cannot follow — so the song search silently returned nothing on iOS.
-const buildItunesSearchUrl = (term: string, limit: number): string =>
-  `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=song&limit=${limit}`;
 
 // Safari (Private Browsing, "Block All Cookies", some in-app browsers) can throw on
 // localStorage access. Never let storage errors break the page.
@@ -163,29 +141,6 @@ const getOrCreateVoterId = (): string => {
   safeStorageSet(VOTER_ID_KEY, generated);
   setCookieValue(VOTER_ID_COOKIE, generated);
   return generated;
-};
-
-const fetchSongMetadata = async (title: string, artist: string): Promise<SongMetadata | null> => {
-  const query = `${title} ${artist}`.trim();
-  if (!query) return null;
-
-  try {
-    const response = await fetch(buildItunesSearchUrl(query, 1));
-
-    if (!response.ok) return null;
-
-    const data: { results?: ItunesTrack[] } = await response.json();
-    const item = data.results?.[0];
-    if (!item) return null;
-
-    return {
-      albumName: item.collectionName || 'Unknown Album',
-      artworkUrl: item.artworkUrl100 ? getHighResArtwork(item.artworkUrl100) : '',
-      previewUrl: item.previewUrl || '',
-    };
-  } catch {
-    return null;
-  }
 };
 
 export default function MusicPage() {
@@ -468,7 +423,7 @@ export default function MusicPage() {
   useEffect(() => {
     const songsNeedingMetadata = localSongs.filter(
       (song) =>
-        ((!song.albumName && !song.artworkUrl) || !song.previewUrl) &&
+        (!song.artworkUrl || !song.previewUrl) &&
         songMetadataById[song.id] === undefined
     );
     if (songsNeedingMetadata.length === 0) return;
@@ -1325,20 +1280,7 @@ export default function MusicPage() {
                             )}
 
                             <div className="relative h-12 w-12 flex-shrink-0">
-                              {artworkUrl ? (
-                                <Image
-                                  src={artworkUrl}
-                                  alt={`${song.title} album art`}
-                                  width={48}
-                                  height={48}
-                                  sizes="48px"
-                                  className="h-12 w-12 rounded-lg object-cover border border-[#E8DDD5] shadow-sm"
-                                />
-                              ) : (
-                                <div className="h-12 w-12 rounded-lg bg-[#F3ECE5] border border-[#E8DDD5] flex items-center justify-center">
-                                  <Music className="h-4 w-4 text-[#B89B7A]" />
-                                </div>
-                              )}
+                              <SongCover title={song.title} url={artworkUrl} />
                               {previewUrl && (
                                 <button
                                   type="button"

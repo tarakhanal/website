@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useTimelineVisibility } from './ClientShell';
 import { motion } from 'framer-motion';
 
 const footerLinks = [
@@ -15,6 +16,8 @@ const footerLinks = [
 ];
 
 export default function Footer() {
+  const { visibility } = useTimelineVisibility();
+  const links = footerLinks.filter(link => link.href !== '/timeline' || visibility === 'visible' || visibility === 'unconfigured');
   return (
     <footer className="bg-[#3D3229] text-white/80 py-20 px-4 sm:px-6 lg:px-8">
       <div className="max-w-3xl mx-auto text-center">
@@ -44,7 +47,7 @@ export default function Footer() {
           transition={{ duration: 0.7, delay: 0.3 }}
           className="flex flex-wrap justify-center gap-x-6 gap-y-3 mb-10"
         >
-          {footerLinks.map((link) => (
+          {links.map((link) => (
             <Link
               key={link.href}
               href={link.href}

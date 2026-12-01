@@ -2,8 +2,10 @@
 
 import { useState, useEffect, useSyncExternalStore } from 'react';
 import Link from 'next/link';
+import AdminTimelineSetting from '@/components/AdminTimelineSetting';
 import AdminSongCleanup from '@/components/AdminSongCleanup';
 import {
+  supabase,
   getAllGuestCodes,
   addGuestCode,
   updateGuestCode,
@@ -13,6 +15,7 @@ import {
   type MusicUsageStats,
 } from '@/lib/supabase';
 
+const ADMIN_EMAIL = process.env.NEXT_PUBLIC_ADMIN_EMAIL?.trim();
 const ADMIN_PASSWORD = process.env.NEXT_PUBLIC_ADMIN_PASSWORD || 'wedding2024';
 const AUTH_KEY = 'admin_auth';
 const DEFAULT_SUPABASE_DB_LIMIT_MB = 500;
@@ -43,28 +46,58 @@ export default function AdminPage() {
   const hasHydrated = useSyncExternalStore(subscribeNoop, () => true, () => false);
   const storedAuth = useSyncExternalStore(subscribeStorage, readStoredAuth, () => false);
   const [authOverride, setAuthOverride] = useState<boolean | null>(null);
-  const isAuthenticated = authOverride ?? storedAuth;
+  const [accountAuthenticated, setAccountAuthenticated] = useState<boolean | null>(null);
+  const [signingIn, setSigningIn] = useState(false);
+  const isAuthenticated = ADMIN_EMAIL ? accountAuthenticated : (authOverride ?? storedAuth);
+
+  useEffect(() => {
+    if (!ADMIN_EMAIL) return;
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      setAccountAuthenticated(session?.user.app_metadata.wedding_admin === true);
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
   const [musicUsageStats, setMusicUsageStats] = useState<MusicUsageStats | null>(null);
   const [isLoadingStats, setIsLoadingStats] = useState(false);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoginError('');
-
+    if (ADMIN_EMAIL) {
+      setSigningIn(true);
+      try {
+        const { data, error } = await supabase.auth.signInWithPassword({ email: ADMIN_EMAIL, password });
+        if (error || data.user?.app_metadata.wedding_admin !== true) {
+          setLoginError('Could not sign in with this admin password.');
+          if (data.session) await supabase.auth.signOut({ scope: 'local' });
+        }
+      } catch {
+        setLoginError('Could not reach the sign-in service. Please try again.');
+      } finally {
+        setPassword('');
+        setSigningIn(false);
+      }
+      return;
+    }
     if (password === ADMIN_PASSWORD) {
       localStorage.setItem(AUTH_KEY, 'true');
       setAuthOverride(true);
-      setPassword('');
-      loadCodes();
     } else {
       setLoginError('Incorrect password');
-      setPassword('');
     }
+    setPassword('');
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    if (ADMIN_EMAIL) {
+      const { error } = await supabase.auth.signOut({ scope: 'local' });
+      if (error) {
+        setError('Could not log out. Please try again.');
+        return;
+      }
+    }
     localStorage.removeItem(AUTH_KEY);
     setAuthOverride(false);
     setPassword('');
@@ -208,7 +241,7 @@ export default function AdminPage() {
   }, [isAuthenticated]);
 
   // Until the browser has read the saved login, show a neutral screen (no login-form flash).
-  if (!hasHydrated) {
+  if (!hasHydrated || (ADMIN_EMAIL && accountAuthenticated === null)) {
     return (
       <div
         className="min-h-screen bg-gradient-to-b from-[#F5E6E0] to-[#E8D5CC] flex items-center justify-center"
@@ -249,10 +282,10 @@ export default function AdminPage() {
             )}
 
             <button
-              type="submit"
+              type="submit" disabled={signingIn}
               className="ui-btn w-full bg-[#C41E3A] text-white shadow-[0_10px_22px_-12px_rgba(196,30,58,0.8)] hover:bg-[#8B1A2B]"
             >
-              Login
+              {signingIn ? 'Signing in…' : 'Login'}
             </button>
           </form>
 
@@ -303,6 +336,8 @@ export default function AdminPage() {
             <p className="text-[#C41E3A] text-lg">Loading guest codes...</p>
           </div>
         )}
+
+        <AdminTimelineSetting canManage={accountAuthenticated === true} />
 
         {/* Add New Code Section */}
         <div className="bg-white rounded-xl shadow-lg p-6 mb-8 border-2 border-[#D4AF85]">

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useTimelineVisibility } from './ClientShell';
 import { Menu, X } from 'lucide-react';
 import { useAudioStore } from '@/store/audioStore';
 import MusicToggle from '@/components/MusicToggle';
@@ -18,6 +19,8 @@ const navItems = [
 ];
 
 export default function Navigation() {
+  const { visibility } = useTimelineVisibility();
+  const links = navItems.filter(link => link.href !== '/timeline' || visibility === 'visible' || visibility === 'unconfigured');
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { isMuted, hasStarted, toggle, hydrate } = useAudioStore();
@@ -53,7 +56,7 @@ export default function Navigation() {
 
           {/* Desktop Navigation */}
           <div className="hidden lg:flex items-center gap-6 xl:gap-8">
-            {navItems.map((item) => (
+            {links.map((item) => (
               <Link key={item.href} href={item.href}>
                 <span className="text-[#3D3D3D] cursor-pointer font-medium text-sm uppercase tracking-wide transition-colors hover:text-[#D4AF85]">
                   {item.label}
@@ -95,7 +98,7 @@ export default function Navigation() {
           style={{ maxHeight: isOpen ? 'calc(100dvh - 5rem)' : '0px', opacity: isOpen ? 1 : 0 }}
         >
           <div className="px-4 py-4 space-y-3">
-            {navItems.map((item) => (
+            {links.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}

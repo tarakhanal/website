@@ -1,41 +1,22 @@
-# Admin Panel Password Protection
+# Wedding admin
 
-The `/admin` page is now password protected.
+Open `/admin` and enter the admin password. The timeline switch controls the guest navigation and the schedule at `/timeline`. Changes are available on the next visit, when a guest returns to an open tab, or within a minute on an active page.
 
-## Login Details
+## Enable the timeline switch
 
-**Password:** `TaraBandana27`
+1. Run `TIMELINE_VISIBILITY.sql` in the Supabase SQL Editor. It creates a single setting with the timeline visible by default. Running it again preserves the saved value.
+2. In Supabase Authentication → Users, create a confirmed admin user with an email you control and a **new** password. Copy the user's ID.
+3. Run the SQL below with that ID to authorize the account. The database checks this admin role on each update.
+4. Set `NEXT_PUBLIC_ADMIN_EMAIL` to that account's email in your local and hosting build environments. Restart the dev server or rebuild the static site. Sign into `/admin` with the new account password. Only the email goes in the build environment.
 
-(Change this in your `.env.local` file if you want a different password)
-
-## How It Works
-
-1. Visit `/admin`
-2. Enter your admin password
-3. You'll see the guest code management panel
-4. Click "Logout" when done
-
-## Changing the Password
-
-### Local Development
-Edit `.env.local`:
-```
-NEXT_PUBLIC_ADMIN_PASSWORD=your_new_password
+```sql
+update auth.users
+set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"wedding_admin": true}'::jsonb
+where id = 'REPLACE_WITH_ADMIN_USER_UUID'::uuid;
 ```
 
-### Production (Vercel)
-1. Go to your Vercel project dashboard
-2. Settings → Environment Variables
-3. Edit or add: `NEXT_PUBLIC_ADMIN_PASSWORD=your_new_password`
-4. Redeploy
+Change the account password through Supabase Authentication. Guests can read the visibility setting. Only an authenticated wedding admin can update it.
 
-## Security Note
+## Existing installations
 
-⚠️ Since the password is in a `NEXT_PUBLIC_` variable, it's visible in the client-side code. For a high-security solution, you would need a backend authentication system.
-
-However, for a wedding website, this is reasonable because:
-- Only you know the password
-- It prevents casual guests from accessing admin features
-- It deters accidental changes
-
-If you want more security later, we can add proper authentication with Supabase Auth.
+Without `NEXT_PUBLIC_ADMIN_EMAIL`, the existing password login still opens guest code and song management. The timeline switch displays setup instructions. The previous `NEXT_PUBLIC_ADMIN_PASSWORD` is bundled into that public static build. Choose a different password for the Supabase account.
