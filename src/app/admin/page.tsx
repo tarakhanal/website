@@ -4,6 +4,7 @@ import { useState, useEffect, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import AdminTimelineSetting from '@/components/AdminTimelineSetting';
 import { matchesLegacyAdminPassword } from '@/lib/legacyAdminPassword';
+import { isWeddingAdmin, signInWeddingAdmin } from '@/lib/weddingAdmin';
 import AdminSongCleanup from '@/components/AdminSongCleanup';
 import {
   supabase,
@@ -51,9 +52,8 @@ export default function AdminPage() {
   const isAuthenticated = ADMIN_EMAIL ? accountAuthenticated : (authOverride ?? storedAuth);
 
   useEffect(() => {
-    if (!ADMIN_EMAIL) return;
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      setAccountAuthenticated(session?.user.app_metadata.wedding_admin === true);
+      setAccountAuthenticated(isWeddingAdmin(session?.user));
     });
     return () => data.subscription.unsubscribe();
   }, []);
@@ -68,11 +68,7 @@ export default function AdminPage() {
     setSigningIn(true);
     try {
       if (ADMIN_EMAIL) {
-        const { data, error } = await supabase.auth.signInWithPassword({ email: ADMIN_EMAIL, password });
-        if (error || data.user?.app_metadata.wedding_admin !== true) {
-          setLoginError('Could not sign in with the Supabase wedding admin account.');
-          if (data.session) await supabase.auth.signOut({ scope: 'local' });
-        }
+        setLoginError((await signInWeddingAdmin(ADMIN_EMAIL, password)) ?? '');
       } else if (await matchesLegacyAdminPassword(password)) {
         try { localStorage.setItem(AUTH_KEY, 'true'); } catch { /* Session-only when storage is blocked. */ }
         setAuthOverride(true);
@@ -88,7 +84,7 @@ export default function AdminPage() {
   };
 
   const handleLogout = async () => {
-    if (ADMIN_EMAIL) {
+    if (ADMIN_EMAIL || accountAuthenticated) {
       const { error } = await supabase.auth.signOut({ scope: 'local' });
       if (error) {
         setError('Could not log out. Please try again.');

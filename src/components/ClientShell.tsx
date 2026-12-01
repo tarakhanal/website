@@ -52,9 +52,9 @@ export default function ClientShell({ children }: { children: ReactNode }) {
   }, [pathname, refresh]);
 
   const save = async (visible: boolean) => {
-    const { error } = await supabase.from('page_visibility').update({ visible })
+    const { data, error } = await supabase.from('page_visibility').update({ visible })
       .eq('page', 'timeline').select('visible').single();
-    if (error) {
+    if (error || data?.visible !== visible) {
       await refresh();
       return false;
     }
