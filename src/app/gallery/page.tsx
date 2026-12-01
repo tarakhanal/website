@@ -179,6 +179,8 @@ const allPhotos: PhotoEntry[] = [
 ];
 
 const N = allPhotos.length;
+const FIRST_LIGHTBOX_PHOTO = 1;
+const lightboxPhotos = allPhotos.slice(FIRST_LIGHTBOX_PHOTO);
 
 const scatter = [
   { rot: -2,   x:  0  },
@@ -232,30 +234,24 @@ function PolaroidStack({ stackIndex, onOpen, sizes, compact }: { stackIndex: num
         // which then reloaded the page over and over.
         if (i < stackIndex - STACK_BELOW || i > stackIndex + 1) return null;
         const { rot, x } = scatter[i % scatter.length];
-        const stacked   = i <= stackIndex;
-        const isPeek    = i === stackIndex + 1;
-        const isHidden  = i > stackIndex + 1;
-        // Keep peek card elevated so it animates OUT on top when scrolling back,
-        // not from behind the pile. Hidden cards go to 0.
-        const zIndex    = stacked ? i + 1 : isPeek ? stackIndex + 2 : 0;
-        const yVal      = stacked ? '0%' : isPeek ? peekY : '300%';
-        const xVal      = stacked ? x : 0;
-        const rotVal    = stacked ? rot : 0;
-        const clickable = stacked || isPeek;
+        const isPeek = i === stackIndex + 1;
+        const clickable = i >= FIRST_LIGHTBOX_PHOTO;
 
         return (
           <motion.div
             key={i}
-            animate={{ y: yVal, x: xVal }}
-            transition={{ type: 'spring', stiffness: 120, damping: 22 }}
-            style={{ zIndex, position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', visibility: isHidden ? 'hidden' : 'visible' }}
+            // Reveal the new peek in place while the preceding photo slides up.
+            initial={isPeek && stackIndex > 0 ? { y: peekY, opacity: 0 } : false}
+            animate={{ y: isPeek ? peekY : '0%', x: isPeek ? 0 : x, opacity: 1 }}
+            transition={{ type: 'spring', stiffness: 120, damping: 22, opacity: { duration: 0.18 } }}
+            style={{ zIndex: i + 1, position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}
           >
             <motion.div
               whileHover={clickable ? { scale: 1.04, rotate: 0, x: 0 } : {}}
               transition={{ duration: 0.2 }}
-              onClick={() => clickable && onOpen(i)}
+              onClick={clickable ? () => onOpen(i) : undefined}
               className="bg-white shadow-2xl flex flex-col"
-              style={{ padding: compact ? '10px 10px 40px 10px' : '12px 12px 52px 12px', width: cardWidth, rotate: `${rotVal}deg`, cursor: clickable ? 'pointer' : 'default' }}
+              style={{ padding: compact ? '10px 10px 40px 10px' : '12px 12px 52px 12px', width: cardWidth, rotate: `${isPeek ? 0 : rot}deg`, cursor: clickable ? 'pointer' : 'default', pointerEvents: 'auto' }}
             >
               <div className="relative overflow-hidden" style={{ aspectRatio: '4/3' }}>
                 <Image src={photo.src} alt={photo.caption} fill sizes={sizes} className="object-cover" loading="eager" decoding="async" />
@@ -273,7 +269,7 @@ function PolaroidStack({ stackIndex, onOpen, sizes, compact }: { stackIndex: num
 
 // ─── Lightbox ────────────────────────────────────────────────────────────────
 function Lightbox({ index, onClose, onPrev, onNext }: { index: number; onClose: () => void; onPrev: () => void; onNext: () => void }) {
-  const photo = allPhotos[index];
+  const photo = lightboxPhotos[index];
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -315,10 +311,10 @@ function Lightbox({ index, onClose, onPrev, onNext }: { index: number; onClose: 
           <p className="text-center text-base mt-4 flex-shrink-0 text-[#6B5B4E]" style={{ fontFamily: "'Lora', serif" }}>{photo.caption}</p>
         </div>
         <div className="flex items-center justify-between w-full mt-4 px-1 flex-shrink-0">
-          <button onClick={onPrev} className="flex items-center gap-1 text-white/70 hover:text-white transition-colors text-sm">
+          <button onClick={onPrev} disabled={index === 0} className="flex items-center gap-1 text-white/70 enabled:hover:text-white disabled:opacity-30 transition-colors text-sm">
             <ChevronLeft className="w-5 h-5" /> Prev
           </button>
-          <span className="text-white/40 text-sm">{index + 1} / {N}</span>
+          <span className="text-white/40 text-sm">{index + 1} / {lightboxPhotos.length}</span>
           <button onClick={onNext} className="flex items-center gap-1 text-white/70 hover:text-white transition-colors text-sm">
             Next <ChevronRight className="w-5 h-5" />
           </button>
@@ -558,7 +554,9 @@ function GalleryScroller() {
     };
   }, [stackIndex, advance, retreat]);
 
-  const openLightbox = useCallback((i: number) => setLightboxIndex(i), []);
+  const openLightbox = useCallback((i: number) => {
+    if (i >= FIRST_LIGHTBOX_PHOTO) setLightboxIndex(i - FIRST_LIGHTBOX_PHOTO);
+  }, []);
 
   return (
     <>
@@ -606,8 +604,8 @@ function GalleryScroller() {
           <Lightbox
             index={lightboxIndex}
             onClose={() => setLightboxIndex(null)}
-            onPrev={() => setLightboxIndex((p) => ((p ?? 0) - 1 + N) % N)}
-            onNext={() => setLightboxIndex((p) => ((p ?? 0) + 1) % N)}
+            onPrev={() => setLightboxIndex((p) => p === null ? null : Math.max(p - 1, 0))}
+            onNext={() => setLightboxIndex((p) => p === null ? null : (p + 1) % lightboxPhotos.length)}
           />
         )}
       </AnimatePresence>
