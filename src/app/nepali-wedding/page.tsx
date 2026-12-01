@@ -9,45 +9,54 @@ export const metadata: Metadata = {
 
 const traditions = [
   {
-    title: 'The groom’s procession',
+    title: 'Janti and the welcome',
     description: <>
-      You may hear the drums before you see the <i>janti</i>, the family and friends
-      who accompany the groom. As the bride’s family welcomes them, relatives may
-      present <i>saipata</i>, gifts of food brought to share with their hosts.
+      The bride’s family welcomes the <i>janti</i>, the procession of relatives
+      and friends who arrive with the groom, often dancing to music. Under the
+      wedding canopy, or <i>mandap</i>, a priest lights the sacred fire that
+      will witness the couple’s vows.
     </>,
   },
   {
-    title: 'An exchange of garlands',
+    title: 'Swayamvar',
     description: <>
-      In a ceremony called <i>swayambar</i>, the bride and groom place flower
-      garlands around each other’s necks. It’s a way of saying “I choose you”
-      in front of both families.
+      The bride places a flower garland around the groom’s neck to show that
+      she chooses him. He places one around hers in return. Some couples also
+      exchange rings during this ceremony.
     </>,
   },
   {
-    title: 'Promises by the fire',
+    title: 'Kanya Daan',
     description: <>
-      The couple sits beside a sacred fire in the <i>mandap</i>, the space set
-      aside for the ceremony. A priest chants prayers. With the end of the bride’s
-      sari tied to the groom’s scarf, they walk around the fire together, asking
-      it to witness their promises.
+      The bride’s parents traditionally give her away by placing her hand in
+      the groom’s. As the priest recites a prayer, they may pour milk and water
+      over the couple’s joined hands and offer their blessing.
     </>,
   },
   {
-    title: 'Signs of marriage',
+    title: 'Sindoor and tilhari',
     description: <>
-      The groom places <i>sindoor</i>, a red powder, along the part in the
-      bride’s hair. He may also give her a <i>pote</i>, a necklace of tiny glass
-      beads. Both are traditional signs of marriage that the bride can continue
-      to wear after the wedding.
+      The groom places <i>sindoor</i>, a red powder, in the part of the bride’s
+      hair. He may also give her a <i>tilhari</i>, a gold pendant on strands
+      of tiny beads. Both are signs of marriage.
     </>,
   },
   {
-    title: 'The family’s blessing',
+    title: 'The knot and the fire',
     description: <>
-      Elders offer <i>tika</i>, a small mark on the couple’s foreheads, as they
-      wish the newlyweds a long, happy life together. Then family and friends
-      gather for a <i>bhoj</i>, a celebratory meal.
+      A knot called <i>gathbandhan</i> joins the bride’s sari to the groom’s
+      scarf. With the knot between them, they walk around the fire, one
+      following the other. In this tradition they make four rounds. They then take
+      seven steps together, called <i>saptapadi</i>. Each step carries a
+      promise. The last is to be lifelong friends.
+    </>,
+  },
+  {
+    title: 'Bidai, the farewell',
+    description: <>
+      At the close of the wedding, the bride says goodbye to her family.
+      They bless the newlyweds before the couple leaves together. Traditionally,
+      the groom’s family welcomes the bride when they arrive at his home.
     </>,
   },
 ];
@@ -58,7 +67,7 @@ export default function NepaliWeddingPage() {
       <Navigation />
       <PageHeader
         title="A Nepali Wedding"
-        subtitle="If this is your first Nepali wedding, here are a few moments to look for. These Hindu traditions are familiar to many families in Jhapa, in eastern Nepal, and to many Bhutanese Nepali families. Each family has its own way of celebrating."
+        subtitle="Follow a Nepali Hindu ceremony from the groom’s arrival to the bride’s farewell. These traditions are familiar to many families in Jhapa, in eastern Nepal, and to many Bhutanese Nepali families. The order can vary by family."
       />
 
       <ol className="mx-auto max-w-3xl px-6 pb-16 sm:px-8 md:pb-24">
