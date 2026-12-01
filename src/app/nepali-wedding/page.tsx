@@ -33,11 +33,11 @@ const traditions = [
     </>,
   },
   {
-    title: 'Washing the groom’s feet',
+    title: 'Washing the couple’s feet',
     description: <>
-      In <i>goda dhune</i>, the bride’s parents wash the groom’s feet with milk
-      and water to welcome him into their family. They sprinkle a little of the
-      water on the bride as a blessing for a happy marriage.
+      In <i>goda dhune</i>, the bride’s parents wash the feet of both the bride
+      and the groom with milk and water. They sprinkle a little of the water on
+      the bride as a blessing for a happy marriage.
     </>,
   },
   {
