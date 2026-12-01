@@ -26,7 +26,7 @@ const traditions = [
     </>,
   },
   {
-    title: 'Kanya Daan',
+    title: 'Kanyadaan',
     description: <>
       The bride’s parents traditionally give her away by placing her hand in
       the groom’s. As the priest recites a prayer, they may pour milk and water
