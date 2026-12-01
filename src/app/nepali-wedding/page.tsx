@@ -12,9 +12,9 @@ const traditions = [
     title: 'Janti and the welcome',
     description: <>
       The bride’s family welcomes the <i>janti</i>, the procession of relatives
-      and friends who arrive with the groom, often dancing to music. Under the
-      wedding canopy, or <i>mandap</i>, a priest lights the sacred fire that
-      will witness the couple’s vows.
+      and friends who arrive with the groom, often dancing to music. The
+      ceremony that follows takes place under a wedding canopy called
+      a <i>mandap</i>.
     </>,
   },
   {
