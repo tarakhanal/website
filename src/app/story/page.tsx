@@ -1,12 +1,29 @@
 'use client';
 
+import { useSyncExternalStore } from 'react';
 import { motion } from 'framer-motion';
 import Navigation from '@/components/Navigation';
 import Image from 'next/image';
 import photo1 from '@/app/images/holding-hands.jpg';
 import photo2 from '@/app/images/9B540E62-DA4C-4F60-93CE-C4784369E726_1_105_c.jpeg';
 
+function subscribeToMidnight(onChange: () => void) {
+  let timer: number;
+  function schedule() {
+    const now = new Date();
+    const midnight = new Date(now).setHours(24, 0, 0, 0);
+    timer = window.setTimeout(() => {
+      onChange();
+      schedule();
+    }, midnight - now.getTime());
+  }
+  schedule();
+  return () => window.clearTimeout(timer);
+}
+
 export default function StoryPage() {
+  const year = useSyncExternalStore(subscribeToMidnight, () => new Date().getFullYear(), () => null);
+
   return (
     <main className="min-h-screen bg-gradient-to-b from-[#FAFAF8] to-[#F5F1ED] overflow-x-hidden">
       <Navigation />
@@ -67,7 +84,7 @@ export default function StoryPage() {
               made all throughout the places we have traveled to.
             </p>
             <p>
-              Now, here we are in 2026, still side by side, stronger than ever. What started with
+              Now, here we are{year === null ? '' : ` in ${year}`}, still side by side, stronger than ever. What started with
               a single message has grown into a lifelong commitment. We&apos;re so excited to take
               the next step and begin our forever. Our story has just begun, and we cannot wait to
               cherish all the moments that are yet to come.
