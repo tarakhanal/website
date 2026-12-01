@@ -36,7 +36,7 @@ const traditions = [
     title: 'Washing the couple’s feet',
     description: <>
       In <i>goda dhune</i>, the bride’s parents wash the feet of both the bride
-      and the groom with milk and water. They sprinkle a little of the water on
+      and the groom with water. They sprinkle a little of the water on
       the bride as a blessing for a happy marriage.
     </>,
   },
